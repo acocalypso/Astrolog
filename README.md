@@ -8,7 +8,7 @@ Shared Flutter/Dart source in lib/; SQLite local persistence; German and English
 
 ## Getting started
 
-Install stable Flutter (Dart >= 3.6), Android Studio/Android SDK and, for iOS, macOS with Xcode and CocoaPods as required by your Flutter version. The native platform runners are generated from Flutter templates, rather than checked in at this stage:
+Install stable Flutter (Dart >= 3.14 / Flutter >= 3.50.1), Android Studio/Android SDK and, for iOS, macOS with Xcode and CocoaPods as required by your Flutter version. The native platform runners are generated from Flutter templates, rather than checked in at this stage:
 
     git clone https://github.com/acocalypso/Astrolog.git
     cd Astrolog
@@ -37,7 +37,7 @@ In the DWARFLAB app, save the stacked image to your phone or export it to Files.
 
 This is an initial mobile codebase, not a finished or certified production release. No cloud server, account registration, synchronization, admin/CMS/blog, automated FITS previews, PDF export, complete backup/restore, or direct device integration yet. Projects, equipment and locations are currently journal fields, not independent managed records. No fake account or admin screens. JSON/CSV are metadata exports, not restorable backups; separately save images before uninstalling. System backups may include app data depending on platform configuration. No runtime analytics or tracking. Before public distribution, configure verified publisher identity, privacy disclosures, accessibility, platform store requirements and signing; review applicable law.
 
-Tests are included; the authoring environment has no Flutter SDK, emulator or Xcode. Build/test results must be checked in CI or locally; no successful build is claimed.
+Tests are included; see the Mobile CI workflow for actual build results. Device testing remains necessary.
 
 ## Architecture
 
@@ -48,3 +48,7 @@ Tests are included; the authoring environment has no Flutter SDK, emulator or Xc
 - tool/bootstrap.sh: generate Android/iOS native projects without changing the shared code
 
 Next: run CI, pin resolved dependencies and check in native runners, device tests (large photos, storage, persistence, navigation, language), safe full backup/import, optional authenticated API compatible with the web master specification.
+
+## Dependency policy
+
+See [DEPENDENCIES.md](DEPENDENCIES.md). Daily Dependabot updates and a weekly audit are configured. Review CI before merging updates.

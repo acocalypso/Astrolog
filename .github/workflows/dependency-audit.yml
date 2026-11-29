@@ -1,0 +1,37 @@
+name: Weekly dependency audit
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2.23.0
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+      - run: flutter pub get
+      - run: flutter pub outdated --show-all
+      - run: flutter pub upgrade --dry-run
+      - name: Check latest Flutter stable SDK
+        run: |
+          python3 - <<'PY'
+          import json, re, urllib.request
+          from pathlib import Path
+          pin = re.search(r"flutter-version: '([^']+)'", Path(".github/workflows/mobile.yml").read_text()).group(1)
+          url = "https://storage.googleapis.com/flutter_infra_release/flutter/releases/releases_linux.json"
+          with urllib.request.urlopen(url, timeout=30) as r:
+              releases = json.load(r)
+          latest = next(x for x in releases["releases"] if x["hash"] == releases["current_release"]["stable"])
+          message = f"Flutter: pinned {pin}; latest stable {latest['version']}"
+          print(message)
+          if pin != latest["version"]:
+              print("::warning::" + message + " — review SDK update")
+          PY
