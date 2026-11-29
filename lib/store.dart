@@ -17,16 +17,30 @@ class Store {
  }
  Future<List<Entry>> all() async => (await db.query('entries',orderBy:'updated DESC')).map((r)=>Entry.fromJson(jsonDecode(r['data'] as String) as Map<String,dynamic>)).toList();
  File file(String name)=>File(p.join(media.path,p.basename(name)));
- Future<String> importFile(String source,String filename) async {
+ Future<String> importFile(Stream<List<int>> source,String filename) async {
  final ext=p.extension(filename).toLowerCase();
  if(!['.jpg','.jpeg','.png','.fits','.fit','.fts'].contains(ext))throw const FormatException('Unsupported format');
- final f=File(source);final len=await f.length();if(len==0||len>200*1024*1024)throw const FormatException('File must be 1 byte–200 MiB');
- final reader=await f.open();late List<int> h;try{h=await reader.read(16);}finally{await reader.close();}
- final jpg=h.length>=3&&h[0]==255&&h[1]==216&&h[2]==255;
- final png=h.length>=8&&h.sublist(0,8).join(',')=='137,80,78,71,13,10,26,10';
- final fits=h.length>=9&&String.fromCharCodes(h.take(9))=='SIMPLE  =';
- if(!((['.jpg','.jpeg'].contains(ext)&&jpg)||(ext=='.png'&&png)||(['.fits','.fit','.fts'].contains(ext)&&fits)))throw const FormatException('Invalid file signature');
- final name=newId()+ext;await f.copy(file(name).path);return name;
+ final name=newId()+ext;
+ final pending=file(name+'.partial');
+ final output=await pending.open(mode:FileMode.write);
+ var size=0;
+ final header=<int>[];
+ try{
+  try{
+   await for(final chunk in source){
+    size+=chunk.length;
+    if(size>200*1024*1024)throw const FormatException('File too large');
+    if(header.length<16)header.addAll(chunk.take(16-header.length));
+    await output.writeFrom(chunk);
+   }
+  }finally{await output.close();}
+  final jpg=header.length>=3&&header[0]==255&&header[1]==216&&header[2]==255;
+  final png=header.length>=8&&header.sublist(0,8).join(',')=='137,80,78,71,13,10,26,10';
+  final fits=header.length>=9&&String.fromCharCodes(header.take(9))=='SIMPLE  =';
+  if(!((['.jpg','.jpeg'].contains(ext)&&jpg)||(ext=='.png'&&png)||(['.fits','.fit','.fts'].contains(ext)&&fits)))throw const FormatException('Invalid file signature');
+  await pending.rename(file(name).path);
+  return name;
+ }catch(_){if(await pending.exists())await pending.delete();rethrow;}
  }
  Future<void> save(Entry e) async {await db.insert('entries',{'id':e.id,'updated':e.updated,'data':jsonEncode(e.toJson())},conflictAlgorithm:ConflictAlgorithm.replace);}
  Future<void> remove(Entry e) async {await db.delete('entries',where:'id = ?',whereArgs:[e.id]);await cleanup(e.files);}
