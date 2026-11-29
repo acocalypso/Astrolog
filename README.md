@@ -52,3 +52,7 @@ Next: run CI, pin resolved dependencies and check in native runners, device test
 ## Dependency policy
 
 See [DEPENDENCIES.md](DEPENDENCIES.md). Daily Dependabot updates and a weekly audit are configured. Review CI before merging updates.
+
+## Branding (0.1.1)
+
+The supplied AstroLog artwork is included as compact WebP copies in `assets/branding/` (cropped 192px launcher mark and 320px portrait splash). Flutter shows the portrait artwork while local storage initializes, without an artificial delay. Native launch screens use a centered mark on midnight navy; Android 12+ uses the OS splash API. `tool/branding.dart` generates Android launcher/adaptive icons and iOS asset catalogs each time `bash tool/bootstrap.sh` runs. For store-quality icons, replace `icon.webp` with higher-resolution square artwork before regenerating. Existing native runners can be updated with `dart run tool/branding.dart` after `flutter pub get`.

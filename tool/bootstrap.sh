@@ -8,3 +8,4 @@ for platform in android ios; do
  if [ ! -d "$platform" ]; then cp -R "$tmp/astrolog/$platform" .; fi
 done
 flutter pub get
+dart run tool/branding.dart

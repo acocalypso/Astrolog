@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'model.dart';
 import 'store.dart';
+import 'branding.dart';
 
 void main(){WidgetsFlutterBinding.ensureInitialized();runApp(const AstroApp());}
 class AstroApp extends StatefulWidget {
@@ -24,7 +25,7 @@ class _AstroAppState extends State<AstroApp>{
  @override Widget build(BuildContext context)=>MaterialApp(
  title:'AstroLog',debugShowCheckedModeBanner:false,locale:Locale(de?'de':'en'),supportedLocales:const [Locale('de'),Locale('en')],localizationsDelegates:GlobalMaterialLocalizations.delegates,
  theme:ThemeData(useMaterial3:true,colorScheme:ColorScheme.fromSeed(seedColor:red?Colors.red:const Color(0xff217f84),brightness:dark||red?Brightness.dark:Brightness.light),inputDecorationTheme:const InputDecorationTheme(border:OutlineInputBorder())),
- home:ready?Home(store:store,de:de,dark:dark,red:red,onSettings:settings):Scaffold(body:Center(child:failure==null?const CircularProgressIndicator():const Text('Storage initialization failed / Speicher konnte nicht geöffnet werden.'))));
+ home:ready?Home(store:store,de:de,dark:dark,red:red,onSettings:settings):BrandSplash(failed:failure!=null));
 }
 class Home extends StatefulWidget {
  final Store store;final bool de,dark,red;final void Function(bool,bool,bool) onSettings;
@@ -79,8 +80,8 @@ class _HomeState extends State<Home>{
  ListTile(leading:const Icon(Icons.file_download_outlined),title:const Text('JSON'),subtitle:Text(t('Metadaten, keine Bilddateien|Metadata, no image files')),onTap:()=>export(false)),
  ListTile(leading:const Icon(Icons.table_chart_outlined),title:const Text('CSV'),onTap:()=>export(true)),
  heading('Datenschutz|Privacy'),Text(t('Dieses unabhängige Projekt speichert Beobachtungen und importierte Dateien lokal im App-Speicher. Kein Konto, kein Tracking, kein Server. Betriebssystem-Backups können je nach Geräteeinstellung Daten sichern. Exportiere wichtige Bilder separat vor einer Deinstallation.|This independent project stores observations and imported files in app storage. No account, tracking or server. OS backups may include data depending on device settings. Export important images separately before uninstalling.')),
- const SizedBox(height:20),const Text('AstroLog · 0.1.0'),Text(t('Kein offizielles DWARFLAB-Produkt.|Not an official DWARFLAB product.'))]);
- @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(['AstroLog',t('Logbuch|Logbook'),t('Galerie|Gallery'),t('Einstellungen|Settings')][tab])),
+ const SizedBox(height:20),const Text('AstroLog · 0.1.1'),Text(t('Kein offizielles DWARFLAB-Produkt.|Not an official DWARFLAB product.'))]);
+ @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:tab==0?const BrandTitle():Text([t('Logbuch|Logbook'),t('Galerie|Gallery'),t('Einstellungen|Settings')][tab-1])),
  body:loading?const Center(child:CircularProgressIndicator()):[dashboard,logbook,gallery,settings][tab](),
  floatingActionButton:tab<2?FloatingActionButton.extended(onPressed:()=>edit(),icon:const Icon(Icons.add),label:Text(t('Neuer Eintrag|New entry'))):null,
  bottomNavigationBar:NavigationBar(selectedIndex:tab,onDestinationSelected:(i)=>setState(()=>tab=i),destinations:[NavigationDestination(icon:const Icon(Icons.space_dashboard_outlined),label:'Dashboard'),NavigationDestination(icon:const Icon(Icons.book_outlined),label:t('Logbuch|Logbook')),NavigationDestination(icon:const Icon(Icons.photo_library_outlined),label:t('Galerie|Gallery')),NavigationDestination(icon:const Icon(Icons.settings_outlined),label:t('Einstellungen|Settings'))]));

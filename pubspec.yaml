@@ -1,7 +1,7 @@
 name: astrolog
 description: Offline astrophotography journal for smart telescopes.
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.1.1+2
 environment:
   sdk: '>=3.14.0 <4.0.0'
   flutter: '>=3.50.1'
@@ -19,5 +19,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  image: ^4.13.1
 flutter:
   uses-material-design: true
+  assets:
+    - assets/branding/icon.webp
+    - assets/branding/splash.webp
