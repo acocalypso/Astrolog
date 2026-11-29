@@ -57,7 +57,7 @@ class _HomeState extends State<Home>{
  Text(t('Dein Himmel. Dein Logbuch.|Your sky. Your journal.'),style:Theme.of(context).textTheme.headlineSmall),
  const SizedBox(height:8),Text(t('Statistiken für abgeschlossene Beobachtungen.|Statistics for completed observations.')),
  const SizedBox(height:10),
- GridView.count(crossAxisCount:2,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),mainAxisExtent:106,children:[
+ GridView.count(crossAxisCount:2,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),childAspectRatio:1.5,children:[
  metric('Einträge|Entries',entries.length.toString()),metric('Nettointegration|Net integration',s.hours.toStringAsFixed(1)+' h'),metric('Objekte|Targets',s.objects.toString()),metric('Nächte|Nights',s.nights.toString()),metric('Ø Bildqualität|Mean quality',s.rating?.toStringAsFixed(1)??'–'),metric('Frame-Ausbeute|Frame yield',s.useRate==null?'–':(s.useRate!*100).toStringAsFixed(0)+' %')]),
  if(s.unknown>0)Text(s.unknown.toString()+' '+t('Einträge ohne bekannte Integrationszeit|entries without known integration time')),
  heading('Letzte Einträge|Recent entries'),if(entries.isEmpty)Card(child:Padding(padding:const EdgeInsets.all(18),child:Column(children:[const Icon(Icons.auto_awesome,size:38),Text(t('Deine erste Beobachtung wartet.|Your first observation awaits.')),TextButton(onPressed:()=>edit(),child:Text(t('Eintrag erstellen|Create entry')))]))),
@@ -101,6 +101,7 @@ class _EditorState extends State<Editor>{
  void finish(){if(!mounted)return;setState(()=>allowExit=true);WidgetsBinding.instance.addPostFrameCallback((_){if(mounted)Navigator.pop(context,true);});}
  Future<void> save()async{
  if(!form.currentState!.validate())return;
+ for(final f in fields){final error=validate(f,data[f.key]);if(error!=null){msg(t(f.label)+': '+error);return;}}
  if((data['target']??'').trim().isEmpty&&(data['catalog']??'').trim().isEmpty){msg('Bitte Objekt oder Katalognummer eingeben.|Enter a target or catalogue ID.');return;}
  final c=numVal(data['captured']),u=numVal(data['used']);if(c!=null&&u!=null&&u>c){msg('Verwendete Frames dürfen die aufgenommenen nicht überschreiten.|Used frames cannot exceed captured frames.');return;}
  if(numVal(data['manualMinutes'])!=null&&(data['manualReason']??'').trim().isEmpty){msg('Bitte Grund für manuelle Nettozeit angeben.|Provide a reason for manual integration.');return;}
